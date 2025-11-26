@@ -1,0 +1,256 @@
+
+        /* General Page Styling */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #0d0d0d;
+            color: white;
+            display: flex;
+            min-height: 100vh;
+            overflow-y: auto; /* Make body scrollable */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: #000;
+            border-right: 2px solid skyblue;
+            padding: 20px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            color: skyblue;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Sidebar Buttons */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: #111;
+            border: 2px solid skyblue;
+            color: skyblue;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: skyblue;
+            color: black;
+            transform: translateX(5px);
+        }
+
+        .logout {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+        }
+
+        .logout:hover {
+            background-color: #ff4d4d;
+            color: black;
+        }
+
+        /* Main content */
+        .main-content {
+            padding: 20px 40px;
+            flex-grow: 1;
+            position: relative;
+        }
+
+        /* GOFINDER TITLE */
+        .gofinder-title {
+            font-size: 40px;
+            font-weight: bold;
+            color: skyblue;
+            margin: 20px 0 10px 0;
+        }
+
+        /* QUICK SEARCH */
+        .search-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-align: right;
+        }
+
+        .search-button {
+            background-color: #111;
+            border: 2px solid skyblue;
+            border-radius: 30px;
+            padding: 10px 15px;
+            cursor: pointer;
+            color: skyblue;
+            font-size: 18px;
+            transition: 0.3s ease;
+        }
+
+        .search-button:hover {
+            background-color: skyblue;
+            color: black;
+        }
+
+        /* DROPDOWN MENU */
+        .search-menu {
+            margin-top: 10px;
+            background-color: #111;
+            border: 2px solid skyblue;
+            border-radius: 10px;
+            padding: 15px;
+            width: 200px;
+            display: none;
+        }
+
+        .menu-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #222;
+            border: 2px solid skyblue;
+            color: skyblue;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .menu-btn:hover {
+            background-color: skyblue;
+            color: black;
+        }
+
+        /* FIND ROUTE BUTTON */
+        .find-route {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            background-color: skyblue;
+            color: black;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .find-route:hover {
+            background-color: #89d1ff;
+        }
+
+        /* ROUTE SCHEDULE TABLE */
+        .table-title {
+            margin-top: 30px;
+            font-size: 28px;
+            color: skyblue;
+            font-weight: bold;
+        }
+
+        table {
+            width: 80%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: #111;
+            color: white;
+            border: 2px solid skyblue;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid skyblue;
+        }
+
+        th {
+            background-color: #0b3a50;
+            color: skyblue;
+            font-size: 18px;
+        }
+
+        tr:hover {
+            background-color: #1a1a1a;
+        }
+
+        /* SINGLE VEHICLE CONTAINER */
+        .vehicle-container {
+            padding: 20px;
+            width: 400px;
+            background-color: #111;
+            border: 2px solid skyblue;
+            border-radius: 10px;
+        }
+
+        .veh-title {
+            font-size: 26px;
+            color: skyblue;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .vehicle-btn-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .veh-btn {
+            padding: 12px 20px;
+            background-color: #222;
+            border: 2px solid skyblue;
+            color: skyblue;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s ease;
+        }
+
+        .veh-btn:hover {
+            background-color: skyblue;
+            color: black;
+        }
+
+        /* CONTAINER FOR VEHICLES AND BIG SQUARE */
+        .vehicle-square-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* BIG SQUARE (200x200) */
+        .big-square {
+            width: 200px;
+            height: 200px;
+            background-color: #111;
+            border: 2px solid skyblue;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .vehicle-square-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            table {
+                width: 100%;
+            }
+
+            .search-menu {
+                width: 160px;
+            }
+
+            .vehicle-btn-row {
+                flex-direction: column;
+            }
+
+            .vehicle-container, .big-square {
+                width: 90%;
+            }
+        }

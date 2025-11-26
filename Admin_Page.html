@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GoFinder — Admin Dashboard</title>
+  <link rel="stylesheet" href="Admin.css">
+  
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <img src="/mnt/data/Screenshot 2025-11-24 222745.png" alt="logo"/>
+        <h1>GoFinder</h1>
+      </div>
+      <nav>
+        <a class="nav-item active" href="#">Dashboard</a>
+        <a class="nav-item" href="#routes">Routes</a>
+        <a class="nav-item" href="#vehicles">Vehicles</a>
+        <a class="nav-item" href="#users">Users</a>
+        <a class="nav-item" href="#settings">Settings</a>
+      </nav>
+      <div class="logout">Log out</div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h2>Admin Dashboard</h2>
+          <div class="small">Manage routes, vehicles and users</div>
+        </div>
+        <div class="controls">
+          <input id="search" placeholder="Search routes or vehicles" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit" />
+          <button id="addRouteBtn">+ Add Route</button>
+          <button id="addVehicleBtn" class="ghost">+ Add Vehicle</button>
+        </div>
+      </header>
+
+      <section class="panel">
+        <h3 style="margin-top:0">Route Schedule</h3>
+        <div style="overflow:auto">
+          <table id="routesTable">
+            <thead>
+              <tr><th>Date</th><th>Route</th><th>Vehicle</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="grid">
+          <div class="tile">
+            <h4>Available Vehicles</h4>
+            <div class="vehicle-list" id="vehicleList"></div>
+          </div>
+
+          <div class="tile">
+            <h4>Summary</h4>
+            <div class="small" id="summaryText">Loading...</div>
+            <div style="margin-top:14px">
+              <button id="exportBtn" class="ghost">Export JSON</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal panel">
+      <h3 id="modalTitle">New Route</h3>
+      <div id="modalBody">
+        <div class="form-row">
+          <input id="routeDate" type="date" />
+          <input id="routeName" placeholder="Route name (e.g. Pasay)" />
+        </div>
+        <div class="form-row">
+          <select id="routeVehicle"></select>
+          <input id="routeCapacity" placeholder="Capacity (optional)" />
+        </div>
+      </div>
+      <div class="actions">
+        <button id="cancelBtn" class="ghost">Cancel</button>
+        <button id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple client-side admin app that persists to localStorage.
+    const LS_KEY = 'gofinder_admin_data_v1';
+    const defaultState = {
+      routes:[
+        {id:1,date:'2025-10-05',route:'Pasay',vehicle:'Bus'},
+        {id:2,date:'2025-10-05',route:'Imus Cavite',vehicle:'Modern Jeep'},
+        {id:3,date:'2025-10-05',route:'One Ayala',vehicle:'Bus'}
+      ],
+      vehicles:['Bus','PUV','Modern Jeep','SUV','Jeep']
+    };
+
+    function loadState(){
+      try{const raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):structuredClone(defaultState)}catch(e){return structuredClone(defaultState)}
+    }
+    function saveState(s){localStorage.setItem(LS_KEY,JSON.stringify(s));render();}
+
+    let state = loadState();
+
+    // Elements
+    const routesTableBody = document.querySelector('#routesTable tbody');
+    const vehicleList = document.getElementById('vehicleList');
+    const summaryText = document.getElementById('summaryText');
+    const searchInput = document.getElementById('search');
+
+    function render(){
+      // routes
+      const filter = searchInput.value.toLowerCase();
+      routesTableBody.innerHTML = '';
+      state.routes.forEach(r=>{
+        if(filter && !(r.route.toLowerCase().includes(filter) || r.vehicle.toLowerCase().includes(filter))) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.date}</td><td>${r.route}</td><td>${r.vehicle}</td><td>
+          <button data-id="${r.id}" class="editBtn">Edit</button>
+          <button data-id="${r.id}" class="delBtn" style="margin-left:8px;background:transparent;border:1px solid rgba(214,69,69,0.15);color:var(--danger)">Delete</button>
+        </td>`;
+        routesTableBody.appendChild(tr);
+      });
+
+      // vehicles
+      vehicleList.innerHTML='';
+      state.vehicles.forEach(v=>{
+        const node = document.createElement('div');
+        node.className='vehicle';
+        node.textContent = v;
+        vehicleList.appendChild(node);
+      });
+
+      // summary
+      summaryText.innerHTML = `Total routes: <strong>${state.routes.length}</strong><br/>Total vehicle types: <strong>${state.vehicles.length}</strong>`;
+
+      // hook action listeners
+      document.querySelectorAll('.delBtn').forEach(b=>b.onclick = e=>{
+        const id = Number(e.target.dataset.id); if(!confirm('Delete this route?'))return; state.routes = state.routes.filter(x=>x.id!==id); saveState(state);
+      });
+      document.querySelectorAll('.editBtn').forEach(b=>b.onclick = e=>{
+        const id = Number(e.target.dataset.id); openModal('edit', state.routes.find(x=>x.id===id));
+      });
+    }
+
+    // Modal logic
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const routeDate = document.getElementById('routeDate');
+    const routeName = document.getElementById('routeName');
+    const routeVehicle = document.getElementById('routeVehicle');
+    const routeCapacity = document.getElementById('routeCapacity');
+    let editingId = null;
+
+    function populateVehicleOptions(){
+      routeVehicle.innerHTML = '';
+      state.vehicles.forEach(v=>{
+        const opt = document.createElement('option'); opt.value = v; opt.textContent = v; routeVehicle.appendChild(opt);
+      });
+    }
+
+    function openModal(mode, data=null){
+      populateVehicleOptions();
+      editingId = null;
+      if(mode==='edit' && data){
+        modalTitle.textContent = 'Edit Route';
+        routeDate.value = data.date;
+        routeName.value = data.route;
+        routeVehicle.value = data.vehicle;
+        editingId = data.id;
+      } else {
+        modalTitle.textContent = 'New Route';
+        routeDate.value = new Date().toISOString().slice(0,10);
+        routeName.value = '';
+        routeVehicle.selectedIndex = 0;
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeModal(){ modal.style.display = 'none'; }
+
+    document.getElementById('cancelBtn').onclick = closeModal;
+
+    document.getElementById('addRouteBtn').onclick = ()=>openModal('new');
+    document.getElementById('addVehicleBtn').onclick = ()=>{
+      const name = prompt('New vehicle type name:'); if(!name) return; state.vehicles.push(name); saveState(state);
+    };
+
+    document.getElementById('saveBtn').onclick = ()=>{
+      const d = routeDate.value.trim(), r = routeName.value.trim(), v = routeVehicle.value;
+      if(!d||!r){alert('Please fill required fields');return}
+      if(editingId){
+        state.routes = state.routes.map(x=> x.id===editingId? {...x,date:d,route:r,vehicle:v}:x);
+      } else {
+        const id = Date.now(); state.routes.push({id,date:d,route:r,vehicle:v});
+      }
+      saveState(state); closeModal();
+    };
+
+    // click outside modal to close
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+    // export
+    document.getElementById('exportBtn').onclick = ()=>{
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'gofinder_admin_export.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // search
+    searchInput.addEventListener('input', ()=>render());
+
+    // initial render
+    render();
+
+    // Example functions to integrate with a real backend API:
+    async function apiCreateRoute(routeObj){
+      // Example: POST /api/routes -> returns created route
+      // return fetch('/api/routes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(routeObj)}).then(r=>r.json());
+      // For now, we just save locally
+      state.routes.push({...routeObj,id:Date.now()}); saveState(state);
+    }
+
+    async function apiDeleteRoute(id){
+      // DELETE /api/routes/:id
+      // await fetch(`/api/routes/${id}`,{method:'DELETE'});
+      state.routes = state.routes.filter(r=>r.id!==id); saveState(state);
+    }
+
+    // NOTE: To connect to a real backend, replace the above functions with fetch() calls to your server's REST endpoints.
+  </script>
+</body>
+</html>
